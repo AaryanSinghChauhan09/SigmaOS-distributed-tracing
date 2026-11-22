@@ -1,18 +1,18 @@
-# SigmaOS-SigmaOS-distributed-tracing Component Wiki
+# SigmaOS-distributed-tracing Component Wiki
 
 ## Overview
-SigmaOS-SigmaOS-distributed-tracing provides Distributed Tracing for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+SigmaOS-distributed-tracing provides component for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
 
 ## Principles
-- Single Responsibility
-- SigmaOS-distributed-tracing Abstraction
-- Fail-Fast on SigmaOS-distributed-tracing Initialization Errors
-- Deterministic SigmaOS-distributed-tracing Setup
-- Clear Abstraction Over SigmaOS-distributed-tracing APIs
-- Composition over Inheritance for SigmaOS-distributed-tracing extensions
+- **Single Responsibility**: Each component has a single well-defined purpose
+- **SigmaOS-distributed-tracing Abstraction**: Clear abstraction over the component's APIs and functionality
+- **Fail-Fast on SigmaOS-distributed-tracing Initialization Errors**: Fail-fast principle for initialization errors
+- **Deterministic SigmaOS-distributed-tracing Setup**: Deterministic initialization and configuration
+- **Clear Abstraction Over SigmaOS-distributed-tracing APIs**: Well-defined, clear APIs
+- **Composition over Inheritance for SigmaOS-distributed-tracing extensions**: Use composition patterns for extensions
 
 ## Architecture
-SigmaOS-SigmaOS-distributed-tracing follows a SigmaOS-distributed-tracing pattern:
+SigmaOS-distributed-tracing follows a SigmaOS-distributed-tracing pattern:
 - **SigmaOS-distributed-tracing Core**: Provides SigmaOS-distributed-tracing support, SigmaOS-distributed-tracing management, and SigmaOS-distributed-tracing tracking
 - **Management**: Supports SigmaOS-distributed-tracing management, SigmaOS-distributed-tracing configuration, and SigmaOS-distributed-tracing lifecycle
 - **Tracking**: Supports SigmaOS-distributed-tracing status, SigmaOS-distributed-tracing tracking, and SigmaOS-distributed-tracing lifecycle
@@ -20,10 +20,10 @@ SigmaOS-SigmaOS-distributed-tracing follows a SigmaOS-distributed-tracing patter
 
 ## API
 The component provides the following public APIs:
--  - Manage a SigmaOS-distributed-tracing by given configuration
--  - Register a SigmaOS-distributed-tracing by given name
--  - Get SigmaOS-distributed-tracing status and SigmaOS-distributed-tracing availability
--  - Track SigmaOS-distributed-tracing management and SigmaOS-distributed-tracing tracking
+- Manage a SigmaOS-distributed-tracing by given configuration
+- Register a SigmaOS-distributed-tracing by given name
+- Get SigmaOS-distributed-tracing status and SigmaOS-distributed-tracing availability
+- Track SigmaOS-distributed-tracing management and SigmaOS-distributed-tracing tracking
 - Error types for SigmaOS-distributed-tracing failure scenarios or unsupported SigmaOS-distributed-tracing types
 
 ## Test Structure (Arrange-Act-ASSERT)
@@ -32,11 +32,8 @@ All tests follow the AAA pattern:
 2. **Act**: Execute the code under test (SigmaOS-distributed-tracing init, SigmaOS-distributed-tracing management)
 3. **Assert**: Verify the expected SigmaOS-distributed-tracing results
 
-Example:
-
-
 ## Development
-- Follows Rust best practices with 
+- Follows best practices with clear abstraction boundaries
 - SigmaOS-distributed-tracing initialization is best-effort; gracefully degrades on unsupported configurations
 - Comprehensive error types for all SigmaOS-distributed-tracing failure scenarios
 - Unit tests provided for SigmaOS-distributed-tracing management and configuration
