@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-distributed-tracing: distributed tracing component model.
 //!
 //! Real implementation: tracings, events, validation, deterministic storage.
