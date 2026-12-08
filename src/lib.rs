@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-distributed-tracing — trace context & span model.
 //!
 //! Implements W3C Trace Context (traceparent/tracestate) parsing,
