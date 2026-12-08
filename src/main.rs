@@ -1,164 +1,118 @@
-//! SigmaOS-distributed-tracing — CLI over the persistent tracing store.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-trace — trace context CLI.
 //!
-//! Commands:
-//!   tracing add <id> <name> [kind] [detail]
-//!   tracing list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
-//!
-//! Store location: `--store PATH`, `$SIGMAOS_DISTRIBUTED_TRACING_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/distributed-tracing.db`.
+//! Usage:
+//!   sigmaos-trace parse <traceparent>
+//!   sigmaos-trace validate <traceparent>
+//!   sigmaos-trace sample <trace-id-hex> <ratio>
+//!   sigmaos-trace otlp <span-json-fields...>  # demo span export
 
-use std::path::PathBuf;
+use distributed_tracing as lib;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use distributed_tracing::{DistributedTracing, Event, Tracing};
-
-fn fail(msg: impl std::fmt::Display) -> ExitCode {
-    eprintln!("sigmaos-distributed-tracing: {msg}");
-    ExitCode::FAILURE
-}
-
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-distributed-tracing [--store PATH] <command>\n\
-         \n\
-         commands:\n\
-         \x20 tracing add <id> <name> [kind] [detail]\n\
-         \x20 tracing list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
-         \x20 stats"
-    );
-    std::process::exit(2);
-}
-
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_DISTRIBUTED_TRACING_STORE")
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/distributed-tracing.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME")
-                .ok()
-                .map(|h| PathBuf::from(h).join(".local/state/sigmaos/distributed-tracing.db"))
-        })
-        .unwrap_or_else(|| PathBuf::from("distributed-tracing.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
-    }
-    Ok((path, rest))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
-}
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 3 {
+        eprintln!("usage: sigmaos-trace <parse|validate|sample|span> ...");
+        return ExitCode::from(2);
     }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
-        Err(code) => return code,
-    };
-    let mut store = match DistributedTracing::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
-    };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
-
-    let mut dirty = false;
-    match cmd {
-        "tracing" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_tracing(Tracing {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
+    match args[1].as_str() {
+        "parse" | "validate" => match lib::parse_traceparent(&args[2]) {
+            Some(ctx) => {
+                println!(
+                    "trace-id: {}",
+                    ctx.trace_id
+                        .0
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<String>()
+                );
+                println!(
+                    "span-id:  {}",
+                    ctx.span_id
+                        .0
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<String>()
+                );
+                println!(
+                    "flags:    0x{:02x} sampled={}",
+                    ctx.trace_flags,
+                    ctx.sampled()
+                );
+                println!("traceparent: {}", ctx.to_traceparent());
+                ExitCode::SUCCESS
             }
-            Some("list") => {
-                for it in store.tracings() {
-                    println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
-                }
+            None => {
+                eprintln!("invalid traceparent");
+                ExitCode::FAILURE
             }
-            _ => usage(),
         },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
-                        Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
+        "sample" => {
+            if args.len() < 4 {
+                return ExitCode::from(2);
             }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
-                }
+            let hex = args[2].trim();
+            let bytes = (0..hex.len().min(32))
+                .step_by(2)
+                .filter_map(|i| u8::from_str_radix(&hex[i..i + 2], 16).ok())
+                .collect::<Vec<u8>>();
+            let mut tid = [0u8; 16];
+            for (i, b) in bytes.iter().take(16).enumerate() {
+                tid[i] = *b;
             }
-            _ => usage(),
-        },
-        "stats" => {
-            println!("tracings: {}", store.tracing_count());
-            println!("events: {}", store.event_count());
+            let ratio: f64 = args[3].parse().unwrap_or(0.0);
+            let decision = lib::should_sample(None, ratio, &lib::TraceId(tid));
+            println!("{}", if decision { "SAMPLE" } else { "DROP" });
+            ExitCode::SUCCESS
         }
-        _ => usage(),
-    }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
+        "span" => {
+            // sigmaos-trace span <name> <trace-id-hex> [parent-span-id-hex]
+            if args.len() < 4 {
+                return ExitCode::from(2);
+            }
+            let hex_to = |h: &str, n: usize| -> Vec<u8> {
+                (0..h.len().min(n * 2))
+                    .step_by(2)
+                    .filter_map(|i| u8::from_str_radix(&h[i..(i + 2).min(h.len())], 16).ok())
+                    .collect()
+            };
+            let tb = hex_to(&args[3], 16);
+            let mut tid = [0u8; 16];
+            for (i, b) in tb.iter().take(16).enumerate() {
+                tid[i] = *b;
+            }
+            let (_, sid_seed) = lib::ids_from_seed(args[2].as_bytes());
+            let parent = args.get(4).map(|h| {
+                let pb = hex_to(h, 8);
+                let mut sid = [0u8; 8];
+                for (i, b) in pb.iter().take(8).enumerate() {
+                    sid[i] = *b;
+                }
+                lib::SpanId(sid)
+            });
+            let mut span = lib::Span {
+                trace_id: lib::TraceId(tid),
+                span_id: sid_seed,
+                parent_span_id: parent,
+                name: args[2].clone(),
+                kind: lib::SpanKind::Internal,
+                start_ns: std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos() as u64,
+                end_ns: None,
+                attributes: Default::default(),
+                status_code: 0,
+                status_message: None,
+            };
+            span.finish(span.start_ns + 1_000_000);
+            println!("{}", lib::to_otlp_json(&span));
+            ExitCode::SUCCESS
+        }
+        _ => {
+            eprintln!("usage: sigmaos-trace <parse|validate|sample|span> ...");
+            ExitCode::from(2)
         }
     }
-    ExitCode::SUCCESS
 }
