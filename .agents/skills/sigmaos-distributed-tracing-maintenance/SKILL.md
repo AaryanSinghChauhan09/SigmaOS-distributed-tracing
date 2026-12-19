@@ -1,6 +1,6 @@
 ---
 name: sigmaos-distributed-tracing-maintenance
-description: Maintain SigmaOS-distributed-tracing (system): Distributed Tracing
+description: "Maintain SigmaOS-distributed-tracing (system): Distributed Tracing"
 ---
 
 # SigmaOS-distributed-tracing Maintenance & Parity Skill
