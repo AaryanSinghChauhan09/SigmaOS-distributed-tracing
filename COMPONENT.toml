@@ -7,7 +7,7 @@ description = "Distributed Tracing"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-distributed-tracing"]
 depends_on = []
 
 [maturity]
