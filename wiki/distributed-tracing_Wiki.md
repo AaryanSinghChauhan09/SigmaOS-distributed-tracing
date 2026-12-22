@@ -4,7 +4,7 @@ Distributed Tracing
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-distributed-tracing`
 - **Maturity:** Implemented
 - **Language:** rust
 
