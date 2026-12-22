@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Distributed Tracing
+- **Description:** Trace context & span model.
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-distributed-tracing` · Version `0.1.0` · Kind `observability` · Category `Observability`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

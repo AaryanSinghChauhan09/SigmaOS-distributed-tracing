@@ -1,6 +1,6 @@
 # SigmaOS-distributed-tracing
 
-- **Description:** Distributed Tracing
+- **Description:** Trace context & span model.
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~394 non-empty LOC
 - **Tests:** `tests/` present

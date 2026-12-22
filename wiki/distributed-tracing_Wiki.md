@@ -1,6 +1,6 @@
 # SigmaOS-distributed-tracing Component Wiki
 
-Distributed Tracing
+Trace context & span model.
 
 ## Component contract
 

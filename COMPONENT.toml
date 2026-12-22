@@ -3,7 +3,7 @@ name = "SigmaOS-distributed-tracing"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Distributed Tracing"
+description = "Trace context & span model."
 upstream = []
 
 [contract]

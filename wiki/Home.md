@@ -1,10 +1,10 @@
 # SigmaOS-distributed-tracing
 
-Distributed Tracing
+Trace context & span model.
 
 ## Overview
 
-`SigmaOS-distributed-tracing` — Distributed Tracing. It follows the fleet-wide
+`SigmaOS-distributed-tracing` — Trace context & span model.. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
