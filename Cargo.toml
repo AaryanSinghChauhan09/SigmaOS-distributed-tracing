@@ -3,7 +3,7 @@ name = "SigmaOS-distributed-tracing"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS distributed-tracing component - observability"
+description = "Distributed Tracing"
 
 [lib]
 name = "distributed_tracing"
